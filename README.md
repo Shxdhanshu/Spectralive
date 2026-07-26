@@ -507,8 +507,23 @@ spectralive/
 
 ```bash
 pip install -r requirements.txt
+```
+
+Linux / macOS / Colab / Kaggle:
+
+```bash
 bash scripts/smoke_e2e.sh
 ```
+
+Windows (PowerShell) — use this one locally:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\smoke_e2e.ps1"
+```
+
+> On Windows, `bash` may resolve to **WSL**, which is a separate Linux install with its
+> own Python that will not have this project's dependencies. The PowerShell script uses
+> the interpreter that actually has them, and refuses to start if packages are missing.
 
 This fabricates a small synthetic corpus and runs **every** stage — manifest, splits,
 leakage tests, source probe, baseline, training, evaluation, robustness, Grad-CAM,
@@ -517,6 +532,23 @@ ONNX + INT8 — in about 13 minutes on a laptop CPU, no GPU or dataset required.
 **Its numbers are not results.** Everything it writes goes to `results_smoke/` and
 `models_smoke/`, never to `results/`, so synthetic figures cannot be mistaken for real
 ones. The generator prints a warning to the same effect on every run.
+
+### Running on Kaggle (the practical route)
+
+DFDC is hosted on Kaggle and Kaggle gives free GPU time, so the raw corpora never need
+to touch a local disk. Two ready-to-run notebooks are in `notebooks/`:
+
+| Notebook | Does |
+|---|---|
+| `01_extract_crops_kaggle.ipynb` | Auto-detects the attached corpora, extracts aligned crops, sanity-checks the manifest and drop rates, displays sample crops |
+| `02_run_experiments_kaggle.ipynb` | Builds splits, runs the leakage and source-probe **gates**, then the full protocol sweep and ablations |
+
+Import them via Kaggle → New Notebook → File → Import Notebook. Save notebook 1's output
+as a Dataset and attach it to notebook 2, so extraction only ever runs once.
+
+Note: the DFDC competition input provides `train_sample_videos/` (~400 clips), not the
+full 50-part training set. That is enough to get real numbers end to end; for the target
+scale in §5, attach a mirror of `dfdc_train_part_00..07` or upload those parts yourself.
 
 ### 1. Extract crops from the real corpora
 
