@@ -1,0 +1,29 @@
+_base_: base.yaml
+
+# Protocol P3 -- cross-family generalisation (sec 7.3). THE HEADLINE EXPERIMENT.
+#
+#   p3_a  train: live + physical      test: live + digital     (spatial-only should collapse)
+#   p3_b  train: live + digital       test: live + physical    (frequency-only should collapse)
+#   p3_c  train: both families        test: both families      (full model should hold)
+#   p3_d  train: live + physical (CelebA-Spoof only)
+#         test:  live + physical (CelebA-Spoof only, held-out identities)
+#         -- the same-family same-source CONTROL. The gap between P3-d and P3-a
+#            upper-bounds the combined family+source effect.
+#
+# Validation always carries the TRAIN-side filter, never the test-side one: you may
+# not fit a threshold on the target domain. build_splits.py enforces this.
+#
+# CONFOUND, stated not hidden: with the CelebA-Spoof + DFDC build set, attack family
+# and source dataset are perfectly correlated. P3-a is simultaneously a cross-family
+# and a cross-dataset test and the two cannot be fully disentangled with this data.
+# Always report source-probe accuracy (src/data/source_probe.py) next to this table.
+#
+# Run each of p3_a / p3_b / p3_c with all three model variants (spatial_only,
+# freq_only, both) x 3 seeds -> the 3x3 table, mean +/- std.
+
+protocol: p3_a
+
+# 3 seeds are mandatory for every P3 row (sec 7.1): single-seed ACER on this task
+# routinely swings by 1-2 points, which is larger than the effect being measured.
+# scripts/run_all_protocols.sh loops over these.
+seeds: [1337, 2024, 31415]

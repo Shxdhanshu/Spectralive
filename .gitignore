@@ -1,0 +1,39 @@
+# Cached face crops and manifests -- regenerate with src/data/extract_frames.py.
+# These are derived from licensed corpora and must not be redistributed.
+data/crops/
+data/crops_synth/
+data/crops_tight/
+data/manifest*.csv
+data/extraction_report.json
+
+# Split files are deterministic given a manifest and a seed; rebuild with
+# src/data/build_splits.py. Commit them only if you want to pin an exact partition.
+data/splits*/
+
+# Synthetic pipeline-check outputs. NEVER results.
+results_smoke/
+models_smoke/
+
+# Trained weights and exported graphs
+models/checkpoints/
+models/*.onnx
+models/*.onnx.data
+
+# Real results: figures and predictions are large; the CSV tables are the deliverable
+# and are worth committing.
+results/figures/
+results/predictions/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

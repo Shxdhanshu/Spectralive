@@ -1,0 +1,16 @@
+_base_: base.yaml
+
+# Protocol P2 -- leave-one-attack-type-out (sec 7.4).
+#
+# One split set is generated per attack type t by src/data/build_splits.py:
+#   train / val : every attack type EXCEPT t (+ live)
+#   test        : type t ONLY (+ live)
+#
+# The concrete protocol name is `p2_<attack_type>`; scripts/run_all_protocols.sh
+# iterates over the types present in the manifest. Set it explicitly with, e.g.
+#   --set protocol=p2_replay_phone
+#
+# Simulates the real deployment condition: fraudsters always arrive with a technique
+# you did not train on.
+
+protocol: p2

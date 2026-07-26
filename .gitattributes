@@ -1,0 +1,22 @@
+# Shell scripts MUST use LF endings. Git Bash on Windows fails on CRLF with
+#   "$'\r': command not found" / "set: pipefail: invalid option name"
+# which is confusing because the script content itself is fine.
+*.sh text eol=lf
+
+# Keep everything else consistent too, so a Windows checkout does not reintroduce
+# CRLF into files that later run on Linux (Colab/Kaggle).
+*.py    text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.md    text eol=lf
+*.csv   text eol=lf
+*.json  text eol=lf
+*.txt   text eol=lf
+
+# Binary artifacts -- never touch these.
+*.png   binary
+*.jpg   binary
+*.onnx  binary
+*.pt    binary
+*.pth   binary
+*.npz   binary

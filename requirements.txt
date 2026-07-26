@@ -1,0 +1,47 @@
+# SPECTRALIVE requirements
+#
+# Pinned loosely: these are the versions the pipeline was developed and smoke-tested
+# against (Python 3.14 / CPU). Any recent version of each should work.
+
+# --- core ---
+torch>=2.4
+torchvision>=0.19
+numpy>=1.26
+pandas>=2.0
+scipy>=1.11
+PyYAML>=6.0
+tqdm>=4.66
+
+# --- image / augmentation ---
+opencv-python>=4.9
+Pillow>=10.0
+albumentations>=2.0
+
+# --- metrics / plots ---
+scikit-learn>=1.4
+matplotlib>=3.8
+
+# --- deployment ---
+onnx>=1.16
+onnxruntime>=1.18
+# torch>=2.6 routes torch.onnx.export through the dynamo exporter, which imports
+# onnxscript. Without it export fails at import time, not at graph-build time.
+onnxscript>=0.1
+
+# --- tests ---
+pytest>=8.0
+
+# --- face detection (stage 1 only; pick ONE) ---
+# insightface exposes RetinaFace/SCRFD and is the default detector.
+insightface>=0.7.3
+# facenet-pytorch provides the MTCNN fallback (--detector mtcnn).
+# facenet-pytorch>=2.6.0
+
+# --- optional ---
+# pytorch_wavelets is NOT used at runtime. The DWT is implemented as a fixed-weight
+# strided convolution so that it exports to ONNX and quantises with the rest of the
+# graph (see src/models/frequency_branch.py). pytorch_wavelets is only used by
+# tests/test_dwt.py as an independent reference; the test skips if it is absent.
+# pytorch_wavelets>=1.3.0
+#
+# wandb>=0.16   # optional experiment logging, behind logging.wandb=true

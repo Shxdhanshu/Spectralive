@@ -1,0 +1,121 @@
+# SPECTRALIVE base configuration.
+#
+# Every script is config-driven. Nothing is hardcoded. Override any leaf from the
+# command line with `--set a.b.c=value` (values are parsed as YAML), e.g.
+#   python -m src.train --config configs/protocol_p1.yaml --set model.variant=spatial_only
+#
+# Protocol configs inherit from this file via `_base_: base.yaml`.
+
+seed: 1337
+
+paths:
+  manifest: data/manifest.csv
+  splits_dir: data/splits
+  crops_root: data/crops
+  results_dir: results
+  figures_dir: results/figures
+  models_dir: models
+  checkpoints_dir: models/checkpoints
+
+# Which experimental protocol the split files were built for (see src/data/build_splits.py).
+protocol: p1
+
+data:
+  image_size: 224
+  batch_size: 64
+  num_workers: 4
+  # --subset on the CLI sets this to 0.2: sample 20% of *identities* for fast
+  # iteration. Identity-level sampling keeps the splits leakage-free.
+  subset_fraction: 1.0
+  # Class-balanced sampling. Attacks vastly outnumber live samples (sec 3.4).
+  balanced_sampler: true
+  # Optional fixed JPEG degradation applied to the *evaluation* set only, used to
+  # build the robustness curve of sec 7.6. null = leave test images untouched.
+  eval_jpeg_quality: null
+
+# Training-time augmentation (sec 5.2).
+#
+# RULE (sec 5.3): this pipeline is applied identically to every class. There is no
+# class-conditional branch anywhere in src/data/dataset.py, and
+# tests/test_augmentation.py asserts it. Class-conditional augmentation is the single
+# most common way frequency-forensics projects manufacture a fake result.
+augment:
+  enabled: true
+  jpeg:      {p: 0.5, quality_min: 40, quality_max: 95}
+  downscale: {p: 0.3, scale_min: 0.5, scale_max: 1.0}
+  blur:      {p: 0.2, sigma_min: 0.1, sigma_max: 1.5}
+  color:     {p: 0.5, brightness: 0.2, contrast: 0.2}
+  hue_sat:   {p: 0.3, hue: 10, sat: 20}
+  hflip:     {p: 0.5}
+  rotate:    {p: 0.3, degrees: 10}
+  erasing:   {p: 0.2, scale_min: 0.02, scale_max: 0.1}
+
+model:
+  # spatial_only | freq_only | both   (ablation A1)
+  variant: both
+  # concat | gated                    (sec 6.3)
+  fusion: concat
+  dropout: 0.3
+
+  spatial:
+    backbone: mobilenet_v3_small
+    pretrained: true
+    # Central Difference Convolution interpolation factor (sec 6.1).
+    # theta=0 reduces exactly to nn.Conv2d. Swept in ablation A2.
+    cdc_theta: 0.7
+    # Number of leading inverted-residual blocks whose 3x3 depthwise convs become
+    # CDC. The 3x3 stem is always converted when cdc_depth > 0. Texture evidence
+    # lives in early high-resolution layers; deep blocks stay vanilla.
+    cdc_depth: 4
+
+  frequency:
+    # haar (2-tap) | db2 (4-tap). Implemented as a frozen strided grouped conv.
+    wave: haar
+    levels: 2
+    # Discard the LL (low-frequency) subband at every level. LL carries identity and
+    # semantics and invites the model to memorise faces. Tested in ablation A4.
+    drop_ll: true
+    # log1p | instance | log1p_instance   (sec 6.2 note on heavy-tailed subbands)
+    subband_norm: log1p
+    stem_widths: [32, 64, 96, 128]
+    # Optional global FFT azimuthal power-spectrum descriptor (sec 6.2). Off by
+    # default: enable only after the base model works. See src/export.py for the
+    # ONNX caveat.
+    use_fft_descriptor: false
+    fft_bins: 128
+    # dwt | fft | pixel  -- ablation A3 replaces the whole second branch.
+    transform: dwt
+
+  heads:
+    fusion_dim: 256
+    # Auxiliary head is 3-way: {live, physical, digital}.
+    num_aux_classes: 3
+
+loss:
+  # bce | focal
+  type: bce
+  focal_gamma: 2.0
+  # auto = n_attack / n_live computed from the training split. Set to null to disable.
+  pos_weight: auto
+  # Weight on the auxiliary family loss. lambda=0 is itself ablation A6.
+  aux_lambda: 0.3
+
+optim:
+  epochs: 15
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  scheduler: cosine
+  warmup_epochs: 1
+  grad_clip: 5.0
+  amp: true
+
+eval:
+  # Both thresholds are fitted on validation ONLY (sec 7.1). See src/metrics.py.
+  criteria: [eer, bpcer1]
+  bpcer_target: 0.01
+  far_targets: [0.01, 0.001]
+
+logging:
+  wandb: false
+  project: spectralive
+  log_every: 50

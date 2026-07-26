@@ -1,0 +1,8 @@
+_base_: base.yaml
+
+# Protocol P1 -- in-distribution (sec 7.2).
+# Identity- and video-disjoint 60/20/20 splits. All attack types present in every
+# split. This is the "easy" number: it should be good, and it proves nothing about
+# robustness. P3 is the experiment that matters.
+
+protocol: p1
