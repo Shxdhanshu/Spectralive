@@ -43,7 +43,6 @@ from src.models.spectralive import LogitWrapper
 from src.utils import (
     add_override_argument,
     append_result_row,
-    file_size_mb,
     get_device,
     get_logger,
     load_config,

@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies (CPU)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4" "torchvision>=0.19"
+          pip install "numpy>=1.26" "pandas>=2.0" "scipy>=1.11" "PyYAML>=6.0" "tqdm>=4.66" \
+            "opencv-python-headless>=4.9" "Pillow>=10.0" "albumentations>=2.0" \
+            "scikit-learn>=1.4" "matplotlib>=3.8" \
+            "onnx>=1.16" "onnxruntime>=1.18" "onnxscript>=0.1" \
+            "pytest>=8.0"
+
+      - name: Run test suite
+        run: python -m pytest tests/ -v

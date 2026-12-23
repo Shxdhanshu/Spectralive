@@ -54,8 +54,7 @@ banner() { printf '\n\033[1m=== %s ===\033[0m\n' "$*"; }
 
 # ---------------------------------------------------------------------------------
 banner "STAGE 2  leakage tests (identity- and video-disjoint splits)"
-"$PYTHON" -m pytest tests/test_splits.py tests/test_metrics.py tests/test_cdc.py \
-                 tests/test_dwt.py tests/test_augmentation.py tests/test_extraction.py -q
+"$PYTHON" -m pytest tests/ -q
 
 banner "STAGE 2b  source-shortcut probe -- FATAL if the corpora are separable"
 # Exits non-zero when the probe reaches ~100%, which means the P3 table would be
